@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Relexi – Handheld Reading Helper</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #2a3d35;
+      --cream: #f2f6f4;
+      --paper: #f7faf8;
+      --sage: #5a7a5e;
+      --sage-light: #8aab8e;
+      --sage-pale: #c8deca;
+      --blue: #4a6580;
+      --blue-light: #7a9ab5;
+      --blue-pale: #c5d5e5;
+      --line: rgba(42,61,53,0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 79px, var(--line) 79px, var(--line) 80px);
+      pointer-events: none;
+    }
+
+    .hero-left {
+      background: var(--ink);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 80px 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-left::after {
+      content: '';
+      position: absolute;
+      top: 0; right: -40px; bottom: 0;
+      width: 80px;
+      background: var(--ink);
+      clip-path: polygon(0 0, 50% 0, 100% 50%, 50% 100%, 0 100%);
+      z-index: 2;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--sage-light);
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(56px, 7vw, 96px);
+      font-weight: 900;
+      color: var(--cream);
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-sub {
+      margin-top: 32px;
+      font-size: 18px;
+      font-weight: 300;
+      color: rgba(242,246,244,0.7);
+      line-height: 1.6;
+      max-width: 360px;
+    }
+
+    .bookmark-badge {
+      margin-top: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--sage);
+      color: var(--cream);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 12px 20px;
+      border-radius: 2px;
+    }
+
+    .hero-right {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 60px;
+      position: relative;
+      z-index: 1;
+      background: var(--cream);
+    }
+
+    .bookmark-visual {
+      width: 120px;
+      position: relative;
+    }
+
+    .bookmark-shape {
+      width: 120px;
+      height: 200px;
+      background: linear-gradient(135deg, var(--sage), var(--blue));
+      clip-path: polygon(0 0, 100% 0, 100% 85%, 50% 100%, 0 85%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      animation: float 4s ease-in-out infinite;
+      box-shadow: 0 30px 80px rgba(90,122,94,0.35);
+    }
+
+    .overlay-stack {
+      position: absolute;
+      top: 30px;
+      left: -60px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .overlay-strip {
+      height: 8px;
+      width: 50px;
+      border-radius: 2px;
+      opacity: 0.85;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); }
+      50% { transform: translateY(-16px) rotate(3deg); }
+    }
+
+    /* ── SECTIONS ── */
+    section { padding: 100px 0; }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(36px, 4vw, 52px);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    /* ── PRODUCTION ── */
+    .production {
+      background: var(--paper);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .production-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      margin-top: 60px;
+    }
+
+    .production p {
+      font-size: 17px;
+      line-height: 1.8;
+      font-weight: 300;
+      color: #3a4e44;
+      margin-bottom: 20px;
+    }
+
+    .cost-card {
+      background: var(--ink);
+      color: var(--cream);
+      padding: 40px;
+      border-radius: 4px;
+    }
+
+    .cost-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      margin-bottom: 24px;
+      color: var(--sage-light);
+    }
+
+    .cost-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(242,246,244,0.12);
+      font-size: 14px;
+      font-weight: 300;
+    }
+
+    .cost-row:last-child { border-bottom: none; }
+
+    .cost-row strong {
+      font-weight: 500;
+      color: var(--blue-light);
+    }
+
+    /* ── GOALS ── */
+    .goals-list {
+      list-style: none;
+      margin-top: 60px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+    }
+
+    .goals-list li {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 36px;
+      font-size: 16px;
+      font-weight: 300;
+      line-height: 1.7;
+      color: #3a4e44;
+      position: relative;
+      transition: background 0.2s;
+    }
+
+    .goals-list li:hover { background: var(--sage-pale); }
+
+    .goal-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 48px;
+      font-weight: 700;
+      color: rgba(90,122,94,0.15);
+      position: absolute;
+      top: 12px;
+      right: 20px;
+      line-height: 1;
+    }
+
+    /* ── ORIGIN ── */
+    .origin {
+      background: var(--blue);
+      color: var(--cream);
+    }
+
+    .origin-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 80px;
+      align-items: start;
+      margin-top: 60px;
+    }
+
+    .origin p {
+      font-size: 18px;
+      font-weight: 300;
+      line-height: 1.8;
+      color: rgba(242,246,244,0.85);
+    }
+
+    .stat-box {
+      background: rgba(242,246,244,0.08);
+      border: 1px solid rgba(242,246,244,0.15);
+      padding: 40px;
+      border-radius: 4px;
+    }
+
+    .stat-box .big-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 64px;
+      font-weight: 900;
+      color: var(--sage-light);
+      line-height: 1;
+    }
+
+    .stat-box p {
+      margin-top: 12px;
+      font-size: 15px;
+    }
+
+    /* ── LEARNINGS ── */
+    .learnings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 60px;
+    }
+
+    .learning-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 36px 28px;
+      transition: background 0.2s;
+    }
+
+    .learning-card:hover { background: var(--blue-pale); }
+
+    .learning-card .icon {
+      font-size: 28px;
+      margin-bottom: 16px;
+    }
+
+    .learning-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .learning-card p {
+      font-size: 15px;
+      font-weight: 300;
+      line-height: 1.7;
+      color: #4a5e54;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--ink);
+      color: rgba(242,246,244,0.5);
+      text-align: center;
+      padding: 40px;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+    }
+
+    footer strong { color: var(--sage-light); }
+
+    /* ── ANIMATIONS ── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-left::after { display: none; }
+      .hero-right { padding: 40px; }
+      .production-grid, .origin-grid, .goals-list, .learnings-grid { grid-template-columns: 1fr; }
+      .hero-left { padding: 60px 32px; }
+      section { padding: 60px 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-left">
+      <span class="tag">Student Enterprise Product</span>
+      <h1>Relexi</h1>
+      <p class="hero-sub">A handheld reading helper designed for people with dyslexia — that also doubles as a bookmark.</p>
+      <div class="bookmark-badge">📖 See the Words. Feel the Joy.</div>
+    </div>
+    <div class="hero-right">
+      <div class="bookmark-visual">
+        <div class="bookmark-shape">📖</div>
+        <div class="overlay-stack">
+          <div class="overlay-strip" style="background:#8aab8e;"></div>
+          <div class="overlay-strip" style="background:#7a9ab5;"></div>
+          <div class="overlay-strip" style="background:#c8deca;"></div>
+          <div class="overlay-strip" style="background:#c5d5e5;"></div>
+          <div class="overlay-strip" style="background:#5a7a5e;"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- PRODUCTION -->
+  <section class="production">
+    <div class="container">
+      <p class="section-label fade-in">How we make it</p>
+      <h2 class="fade-in">Production Process</h2>
+      <div class="production-grid">
+        <div class="fade-in">
+          <p>Our product is produced both in school and at home. The acrylic handle is crafted in the Applied Technology room using a <strong>laser cutter</strong>, ensuring high accuracy and quality.</p>
+          <p>The colored overlays are then attached at home, completing each Relexi unit. The laser cutter allows us to produce the handle with precision — every single time.</p>
+        </div>
+        <div class="cost-card fade-in">
+          <h3>Cost Breakdown</h3>
+          <div class="cost-row">
+            <span>Acrylic material</span>
+            <strong>Free (sourced from school)</strong>
+          </div>
+          <div class="cost-row">
+            <span>Colored overlays (per pack)</span>
+            <strong>€12</strong>
+          </div>
+          <div class="cost-row">
+            <span>Sheets per pack</span>
+            <strong>8 sheets</strong>
+          </div>
+          <div class="cost-row">
+            <span>Products per sheet</span>
+            <strong>4 units</strong>
+          </div>
+          <div class="cost-row">
+            <span>Production cost</span>
+            <strong>Very low &amp; efficient</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GOALS -->
+  <section>
+    <div class="container">
+      <p class="section-label fade-in">What we're working toward</p>
+      <h2 class="fade-in">Our Goals</h2>
+      <ul class="goals-list">
+        <li class="fade-in">
+          <span class="goal-num">01</span>
+          Our main goal is to help people with dyslexia enjoy reading as much as we do. We believe that everyone should have equal opportunities to learn and experience the joy of reading.
+        </li>
+        <li class="fade-in">
+          <span class="goal-num">02</span>
+          We want to implement our product in as many places as possible — starting with our school, then local libraries, then bookshops across Ireland.
+        </li>
+        <li class="fade-in">
+          <span class="goal-num">03</span>
+          Sustainability is very important to us. We aim to source our materials responsibly and reduce waste wherever possible.
+        </li>
+        <li class="fade-in">
+          <span class="goal-num">04</span>
+          Our packaging will clearly explain how to correctly recycle or dispose of each part — supporting both people and the environment.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ORIGIN + STATS -->
+  <section class="origin">
+    <div class="container">
+      <p class="section-label fade-in" style="color:var(--sage-light);">The story behind Relexi</p>
+      <h2 class="fade-in" style="color:var(--cream);">Why We Created It</h2>
+      <div class="origin-grid">
+        <div class="fade-in">
+          <p>We came up with this idea after seeing friends and family struggle with dyslexia. We wanted to help them and make sure they had equal opportunities when it comes to reading and learning.</p>
+          <br/>
+          <p>We decided to take action and create our own solution. Our product is designed to support people with dyslexia and make reading easier, more comfortable, and more enjoyable.</p>
+        </div>
+        <div class="fade-in">
+          <div class="stat-box">
+            <div class="big-num">1 in 10</div>
+            <p>People in Ireland are affected by dyslexia — a large need for accessible and supportive reading tools.</p>
+          </div>
+          <div class="stat-box" style="margin-top:16px;">
+            <p style="font-size:13px; color:rgba(242,246,244,0.5); margin-bottom:8px; letter-spacing:0.1em; text-transform:uppercase;">Diagnosis Pathway</p>
+            <p style="font-size:14px;">Assessed by educational psychologists, speech and language therapists, or specialist assessors — covering reading, writing, spelling, and cognitive processing.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEARNINGS -->
+  <section>
+    <div class="container">
+      <p class="section-label fade-in">Reflecting on the journey</p>
+      <h2 class="fade-in">What We Learned</h2>
+      <div class="learnings-grid">
+        <div class="learning-card fade-in">
+          <div class="icon">🔬</div>
+          <h3>Research First</h3>
+          <p>We learned the importance of researching dyslexia before designing — this helped us create something genuinely useful and practical for our target users.</p>
+        </div>
+        <div class="learning-card fade-in">
+          <div class="icon">🔄</div>
+          <h3>Accept Feedback</h3>
+          <p>We listened to teachers, students, and potential customers and made real changes based on their suggestions. Trial and error is part of every good product.</p>
+        </div>
+        <div class="learning-card fade-in">
+          <div class="icon">🤝</div>
+          <h3>Skills Gained</h3>
+          <p>Through this experience, we improved our time management, teamwork, communication, and marketing skills — things no classroom lesson could have taught us.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <strong>Relexi</strong> — Helping everyone experience the joy of reading · Student Enterprise Project · Ireland
+  </footer>
+
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) e.target.classList.add('visible');
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
